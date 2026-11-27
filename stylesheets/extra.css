@@ -575,6 +575,17 @@ body {
 	vertical-align: top;
 }
 
+/* 表格里的长路径、长代码允许按需断行，否则会把版心撑破、右侧被裁掉 */
+.md-typeset table:not([class]) td code {
+	white-space: normal;
+	overflow-wrap: break-word;
+}
+
+/* 但首列大多是文件名 / 函数名，中途折断很难看，保持整段 */
+.md-typeset table:not([class]) td:first-child code {
+	white-space: nowrap;
+}
+
 .md-typeset table:not([class]) tr:nth-child(even) td {
 	background: rgba(38, 34, 31, 0.018);
 }
