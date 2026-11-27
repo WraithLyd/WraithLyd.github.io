@@ -903,22 +903,38 @@ body {
 	}
 
 	.md-typeset .highlight pre {
-		padding: 0.45em 0.85em 0.85em;
-	}
-
-	.md-typeset .highlight > .filename,
-	.md-typeset .highlight th.filename {
-		padding: 0.6em 0.85em 0;
+		padding: 2.2em 1em 1em;
 	}
 
 	.md-typeset .highlighttable td.linenos {
 		width: 2.3em;
-		padding: 0.45em 0.5em 0.85em 0;
+		padding: 2.2em 0.5em 1em 0;
 	}
 
 	.md-typeset .highlighttable td.code > div > pre,
 	.md-typeset .highlighttable td.code pre {
-		padding: 0.45em 0.85em 0.85em 0;
+		padding: 2.2em 1em 1em 0;
+	}
+
+	/* 窗口卡片：窄屏缩小三圆点、限制语言名宽度，避免两者抢位置 */
+	.md-typeset .highlight::before {
+		top: 0.9em;
+		left: 0.85em;
+		width: 2.4em;
+		height: 0.5em;
+		background:
+			radial-gradient(circle at 0.25em 0.25em, #ff5f57 0.2em, transparent 0.23em),
+			radial-gradient(circle at 1.2em 0.25em, #febc2e 0.2em, transparent 0.23em),
+			radial-gradient(circle at 2.15em 0.25em, #28c840 0.2em, transparent 0.23em);
+	}
+
+	.md-typeset .highlight > .filename,
+	.md-typeset .highlight th.filename {
+		top: 0.78em;
+		right: 0.9em;
+		max-width: 45%;
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
 
 	.md-header__title {
