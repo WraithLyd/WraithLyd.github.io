@@ -29,7 +29,7 @@ hide_actions: true
 
     [:octicons-arrow-right-24: 社会认知论](read/社会认知论/index.md)
 
--   :material-file-document-outline: **读论文**
+-   :material-file-document-outline: **论文笔记**
 
     ---
 
