@@ -29,6 +29,14 @@ hide_actions: true
 
     [:octicons-arrow-right-24: 社会认知论](read/社会认知论/index.md)
 
+-   :material-file-document-outline: **读论文**
+
+    ---
+
+    一篇论文一篇笔记：问题、方法、结论与我的判断，附实现层面的代码笔记。
+
+    [:octicons-arrow-right-24: Drowzee](read/papers/drowzee/index.md)
+
 -   :material-tools: **工具备忘**
 
     ---

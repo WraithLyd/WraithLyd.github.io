@@ -145,7 +145,6 @@ nav:
       - Cpp: 
         - course/Program/cpp/index.md
         - book: course/Program/cpp/1.md
-      - Prolog: course/Program/prolog.md
     - ComputerSystem:
       - System2: 
         - course/ComputerSystem/ComputerSystem2/index.md
@@ -172,8 +171,11 @@ nav:
   - Book Notes:
     - 社会认知论:
       - read/社会认知论/index.md
-    - Paper Notes:
-      - Drowzee: read/papers/drowzee.md
+  - 读论文:
+    - read/papers/index.md
+    - Drowzee:
+      - read/papers/drowzee/index.md
+      - Prolog 代码笔记: read/papers/drowzee/prolog.md
   - Tool:
     - tool/index.md
     - Mkdocs: tool/MkDocs.md

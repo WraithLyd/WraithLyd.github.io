@@ -53,11 +53,7 @@ def _git_last_commit(root: Path, src_uri: str) -> int | None:
     return int(text) if text.isdigit() else None
 
 
-def _page_title(path: Path) -> str:
-    try:
-        text = path.read_text(encoding='utf-8-sig')  # 去掉 BOM，否则第一行 # 匹配不到
-    except OSError:
-        return path.stem
+def _page_title(text: str, path: Path) -> str:
     # 先去掉 front matter / 代码块 / HTML 注释，否则代码里的 "# <class 'str'>" 会被当成标题
     text = FRONT_MATTER_RE.sub('', text)
     text = FENCE_RE.sub('', text)
@@ -69,18 +65,35 @@ def _page_title(path: Path) -> str:
     return path.stem
 
 
+def _is_listed(rel: str, words: int) -> bool:
+    """哪些页面算「一篇笔记」。
+
+    首页和一级板块的 index.md 是目录页，不算；其余 index.md（如 read/papers/drowzee/index.md
+    这种一篇论文一个 index）是正文，要算。再兜一条「太短的不算」，挡掉卡片式目录页。
+    """
+    if rel == 'index.md':
+        return False
+    if rel.endswith('index.md') and rel.count('/') <= 1:
+        return False
+    return words >= 200
+
+
 def _build_recent(root: Path, docs_dir: Path) -> str:
     """按 git 提交时间列出最近更新的笔记。"""
     items: list[tuple[int, str, str, str]] = []
     for md in docs_dir.rglob('*.md'):
         rel = md.relative_to(docs_dir).as_posix()
-        if rel == 'index.md' or rel.endswith('/index.md'):
+        try:
+            text = md.read_text(encoding='utf-8-sig')  # 去掉 BOM，否则第一行 # 匹配不到
+        except OSError:
+            continue
+        if not _is_listed(rel, _count_words(text)[0]):
             continue
         ts = _git_last_commit(root, rel)
         if ts is None:
             continue
         section = SECTION_NAMES.get(rel.split('/')[0], '') if '/' in rel else ''
-        items.append((ts, rel, _page_title(md), section))
+        items.append((ts, rel, _page_title(text, md), section))
 
     items.sort(reverse=True)
     lines = ['<div class="nb-recent" markdown>', '']
@@ -98,14 +111,15 @@ def _build_stats(docs_dir: Path) -> str:
     words = 0
     for md in docs_dir.rglob('*.md'):
         rel = md.relative_to(docs_dir).as_posix()
-        if rel == 'index.md' or rel.endswith('/index.md'):
-            continue
         try:
             text = md.read_text(encoding='utf-8-sig')
         except OSError:
             continue
+        total = _count_words(text)[0]
+        if not _is_listed(rel, total):
+            continue
         pages += 1
-        words += _count_words(text)[0]
+        words += total
 
     wan = words / 10000
     if wan >= 1:
