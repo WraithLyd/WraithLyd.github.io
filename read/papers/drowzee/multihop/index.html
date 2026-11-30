@@ -1,0 +1,4589 @@
+<!DOCTYPE html><html lang="zh" class="no-js"><head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Wraith 的学习笔记：课程、读书、工具与生活记录。">
+      
+      
+        <meta name="author" content="Wraith">
+      
+      
+        <link rel="canonical" href="https://wraithlyd.github.io/read/papers/drowzee/multihop/">
+      
+      
+        <link rel="prev" href="../prolog/">
+      
+      
+        <link rel="next" href="../../../../tool/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../../assets/images/logo.jpg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>多跳 QA 流水线 - Wraith's Notebook</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../../../../stylesheets/extra.css?v=20">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/extratest.css?v=4">
+    
+    <script>__md_scope=new URL("../../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  <link href="../../../../assets/stylesheets/glightbox.min.css" rel="stylesheet"><script src="../../../../assets/javascripts/glightbox.min.js"></script><style id="glightbox-style">
+            html.glightbox-open { overflow: initial; height: 100%; }
+            .gslide-title { margin-top: 0px; user-select: text; }
+            .gslide-desc { color: #666; user-select: text; }
+            .gslide-image img { background: rgba(20, 18, 16, 0.92); }
+            .gscrollbar-fixer { padding-right: 15px; }
+            .gdesc-inner { font-size: 0.75rem; }
+            body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
+            body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
+            body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
+        </style></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="grey">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#多跳-qa-流水线qagenmultihop-的代码与-prolog-用法" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../../../.." title="Wraith's Notebook" class="md-header__button md-logo" aria-label="Wraith's Notebook" data-md-component="logo">
+      
+  <img src="../../../../assets/images/logo.jpg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Wraith's Notebook
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              多跳 QA 流水线
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="grey" aria-label="Switch to dark mode" type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"></path></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="white" aria-label="Switch to light mode" type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"></path></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required="">
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix="">
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/WraithLyd/WraithLyd.github.io" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"></path></svg>
+  </div>
+  <div class="md-source__repository">
+    WraithLyd.github.io
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="标签" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../course/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Course
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../%E7%A4%BE%E4%BC%9A%E8%AE%A4%E7%9F%A5%E8%AE%BA/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Book Notes
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Paper Notes
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../tool/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Tool
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../collection/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Collection
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../../life/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Life
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../../.." title="Wraith's Notebook" class="md-nav__button md-logo" aria-label="Wraith's Notebook" data-md-component="logo">
+      
+  <img src="../../../../assets/images/logo.jpg" alt="logo">
+
+    </a>
+    Wraith's Notebook
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/WraithLyd/WraithLyd.github.io" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"></path></svg>
+  </div>
+  <div class="md-source__repository">
+    WraithLyd.github.io
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix="">
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../../course/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Course
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Course
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2">
+        
+          
+          <label class="md-nav__link" for="__nav_2_2" id="__nav_2_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mathematical Basic
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Mathematical Basic
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../course/MathematicalBasic/DiscreteMathemtics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Discrete Mathemtics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../course/MathematicalBasic/Calculus/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Calculus
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../course/MathematicalBasic/CollegePhysics/%E7%94%B5%E7%A3%81%E5%AD%A6/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    College Physics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3">
+        
+          
+          <label class="md-nav__link" for="__nav_2_3" id="__nav_2_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Program
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Program
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3_1">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../../course/python/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_3_1" id="__nav_2_3_1_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_3_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_3_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Python
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../course/python/python1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python入门
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../course/python/python2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    数据类型
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../course/python/python3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    条件语句
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../course/python/python4/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    循环语句
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../course/python/python5/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    函数
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3_2">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../../course/Program/BasicDataStructure/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    BasicDataStructure
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_3_2" id="__nav_2_3_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    BasicDataStructure
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../course/Program/BasicDataStructure/AlgorithmAnalysis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    算法分析
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../course/Program/BasicDataStructure/List/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    抽象数据结构
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../course/Program/BasicDataStructure/Tree/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    树
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../course/Program/BasicDataStructure/Heap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    堆
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../course/Program/BasicDataStructure/DisjointSet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    并查集
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../course/Program/BasicDataStructure/Graph/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    图
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3_3">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../../course/Program/cpp/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cpp
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_3_3" id="__nav_2_3_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_3_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_3_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Cpp
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../course/Program/cpp/1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    book
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4">
+        
+          
+          <label class="md-nav__link" for="__nav_2_4" id="__nav_2_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ComputerSystem
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    ComputerSystem
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4_1">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../../course/ComputerSystem/ComputerSystem2/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    System2
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_4_1" id="__nav_2_4_1_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_4_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    System2
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../course/ComputerSystem/ComputerSystem2/InstructionSet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    指令集系统
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../course/ComputerSystem/ComputerSystem2/pipeline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    流水线
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../course/ComputerSystem/ComputerSystem2/pipelinesum/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    流水线复习
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../course/ComputerSystem/ComputerSystem2/lab4/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    lab4
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4_2">
+        
+          
+          <label class="md-nav__link" for="__nav_2_4_2" id="__nav_2_4_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ComputerOrganization
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_4_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    ComputerOrganization
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../course/ComputerOrganization/ComputerOrganization1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    计算机抽象及相关技术
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_5">
+        
+          
+          <label class="md-nav__link" for="__nav_2_5" id="__nav_2_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Economics
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Economics
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_5_1">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../../course/Economics/AgriculturalEconomics/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AgriculturalEconomics
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_5_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_5_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    AgriculturalEconomics
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_5_2">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../../course/Economics/InternationalTrade/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    InternationalTrade
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_5_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_5_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    InternationalTrade
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_5_3">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../../course/Economics/WesternEconomics/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WesternEconomics
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_5_3" id="__nav_2_5_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_5_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_5_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    WesternEconomics
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../course/Economics/WesternEconomics/microeconomics1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    微经-需求、供给和均衡价格
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../../course/Policy/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policy
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_6" id="__nav_2_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Policy
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../course/Policy/3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    影响公共政策制定的因素
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../course/Policy/4/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    公共政策的制定过程
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_7">
+        
+          
+          <label class="md-nav__link" for="__nav_2_7" id="__nav_2_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SoftwareSecurity
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    SoftwareSecurity
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../course/SoftwareSecurity/lab1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    lab1
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3">
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Book Notes
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Book Notes
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_1">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../%E7%A4%BE%E4%BC%9A%E8%AE%A4%E7%9F%A5%E8%AE%BA/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    社会认知论
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    社会认知论
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked="">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Paper Notes
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Paper Notes
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" checked="">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Drowzee
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Drowzee
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../prolog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prolog 代码笔记
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    多跳 QA 流水线
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    多跳 QA 流水线
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#0-一句话造题这一步完全交给-prolog" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0. 一句话：造题这一步完全交给 Prolog
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-与-drowzee-的逐段对应" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 与 Drowzee 的逐段对应
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-五步流水线make-multihop-就是这五步" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 五步流水线（make multihop 就是这五步）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-prolog-侧相对上一篇的六个新东西" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Prolog 侧：相对上一篇的六个新东西
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Prolog 侧：相对上一篇的六个新东西">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-用-swipl-子进程不用-pyswip" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 用 swipl 子进程，不用 pyswip
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-原子用-id不用中文名" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 原子用 id，不用中文名
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-一个规则族一个-goal-文件把-prolog-当命令行工具用" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 「一个规则族一个 goal 文件」：把 Prolog 当命令行工具用
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34-dump3-与-dump_neg3把解落盘的四行" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.4 dump/3 与 dump_neg/3：把「解」落盘的四行
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#35-libraryapplylimit2在枚举阶段截断" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.5 library(apply):limit/2：在枚举阶段截断
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#36-cand3把封闭世界否定变成候选对问题" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.6 cand/3：把「封闭世界否定」变成「候选对问题」
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-逐文件讲" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 逐文件讲
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. 逐文件讲">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-_configpy一个纯配置的语义层" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 _config.py：一个纯配置的「语义层」
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-p01_export_factspy58-行最短但要读懂-kg" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 p01_export_facts.py（58 行，最短但要读懂 KG）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-p02_gen_rulespy77-行四个模板输出-19-条" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 p02_gen_rules.py（77 行）：四个模板，输出 19 条
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#44-p03_prolog_inferencepy305-行核心" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4 p03_prolog_inference.py（305 行，核心）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#45-p04_question_genpy110-行模板池--极性" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.5 p04_question_gen.py（110 行）：模板池 + 极性
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#46-p05_benchmark_genpy95-行qid--分层采样" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.6 p05_benchmark_gen.py（95 行）：qid + 分层采样
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-数据契约一条真实记录" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 数据契约：一条真实记录
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-设计取舍照搬-drowzee-会在哪三处坏掉" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 设计取舍：照搬 Drowzee 会在哪三处坏掉
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-实测数字本机复跑核对" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 实测数字（本机复跑核对）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-怎么跑含单步与调参" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. 怎么跑（含单步与调参）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-十三个坑与改进清单按踩到会浪费多久排序" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. 十三个坑与改进清单（按「踩到会浪费多久」排序）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-练习都在本目录内可做" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. 练习（都在本目录内可做）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11-速查卡" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. 速查卡
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#12-它在整个项目里站的位置" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12. 它在整个项目里站的位置
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../../tool/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tool
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tool
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../tool/MkDocs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mkdocs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../tool/photography/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Photograph
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../tool/Qwen/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Qwen Code
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../../collection/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Collection
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Collection
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../collection/sentence/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2022 sentence
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../collection/paragraph/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2022 paragraph
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../collection/sentence2023/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2023 sentence
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../collection/paragraph2023/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2023 paragraph
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../collection/cctv/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CCTV collection
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../collection/verse/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    verse
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../collection/poem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    poem
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../collection/elegance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    elegance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../life/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Life
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#0-一句话造题这一步完全交给-prolog" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0. 一句话：造题这一步完全交给 Prolog
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-与-drowzee-的逐段对应" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 与 Drowzee 的逐段对应
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-五步流水线make-multihop-就是这五步" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 五步流水线（make multihop 就是这五步）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-prolog-侧相对上一篇的六个新东西" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Prolog 侧：相对上一篇的六个新东西
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Prolog 侧：相对上一篇的六个新东西">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-用-swipl-子进程不用-pyswip" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 用 swipl 子进程，不用 pyswip
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-原子用-id不用中文名" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 原子用 id，不用中文名
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-一个规则族一个-goal-文件把-prolog-当命令行工具用" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 「一个规则族一个 goal 文件」：把 Prolog 当命令行工具用
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34-dump3-与-dump_neg3把解落盘的四行" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.4 dump/3 与 dump_neg/3：把「解」落盘的四行
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#35-libraryapplylimit2在枚举阶段截断" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.5 library(apply):limit/2：在枚举阶段截断
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#36-cand3把封闭世界否定变成候选对问题" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.6 cand/3：把「封闭世界否定」变成「候选对问题」
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-逐文件讲" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 逐文件讲
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. 逐文件讲">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-_configpy一个纯配置的语义层" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 _config.py：一个纯配置的「语义层」
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-p01_export_factspy58-行最短但要读懂-kg" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 p01_export_facts.py（58 行，最短但要读懂 KG）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-p02_gen_rulespy77-行四个模板输出-19-条" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 p02_gen_rules.py（77 行）：四个模板，输出 19 条
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#44-p03_prolog_inferencepy305-行核心" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4 p03_prolog_inference.py（305 行，核心）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#45-p04_question_genpy110-行模板池--极性" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.5 p04_question_gen.py（110 行）：模板池 + 极性
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#46-p05_benchmark_genpy95-行qid--分层采样" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.6 p05_benchmark_gen.py（95 行）：qid + 分层采样
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-数据契约一条真实记录" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 数据契约：一条真实记录
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-设计取舍照搬-drowzee-会在哪三处坏掉" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 设计取舍：照搬 Drowzee 会在哪三处坏掉
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-实测数字本机复跑核对" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 实测数字（本机复跑核对）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-怎么跑含单步与调参" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. 怎么跑（含单步与调参）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-十三个坑与改进清单按踩到会浪费多久排序" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. 十三个坑与改进清单（按「踩到会浪费多久」排序）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-练习都在本目录内可做" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. 练习（都在本目录内可做）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11-速查卡" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. 速查卡
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#12-它在整个项目里站的位置" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12. 它在整个项目里站的位置
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/WraithLyd/WraithLyd.github.io/edit/master/docs/read/papers/drowzee/multihop.md" title="编辑此页" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"></path></svg>
+    </a>
+  
+  
+    
+      
+    
+    <a href="https://github.com/WraithLyd/WraithLyd.github.io/raw/master/docs/read/papers/drowzee/multihop.md" title="查看本页的源代码" class="md-content__button md-icon">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 18c.56 0 1 .44 1 1s-.44 1-1 1-1-.44-1-1 .44-1 1-1m0-3c-2.73 0-5.06 1.66-6 4 .94 2.34 3.27 4 6 4s5.06-1.66 6-4c-.94-2.34-3.27-4-6-4m0 6.5a2.5 2.5 0 0 1-2.5-2.5 2.5 2.5 0 0 1 2.5-2.5 2.5 2.5 0 0 1 2.5 2.5 2.5 2.5 0 0 1-2.5 2.5M9.27 20H6V4h7v5h5v4.07c.7.08 1.36.25 2 .49V8l-6-6H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h4.5a8.2 8.2 0 0 1-1.23-2"></path></svg>
+    </a>
+  
+
+
+<h1 id="多跳-qa-流水线qagenmultihop-的代码与-prolog-用法">多跳 QA 流水线：<code>QAgen/multihop/</code> 的代码与 Prolog 用法<a class="headerlink" href="#多跳-qa-流水线qagenmultihop-的代码与-prolog-用法" title="Permanent link">¶</a></h1>
+<div class="admonition abstract">
+<p class="admonition-title">一分钟版本</p>
+<p>读 <code>kb-data</code> 的 15 个子图 → 导出 <strong>488,073 条</strong> Prolog 事实（22 个谓词）→ 生成 <strong>19 条</strong>蜕变规则 → 调 <code>swipl</code> 推出 <strong>292,314 条</strong>衍生事实（每条带 <code>proof</code> 证据链）→ 套中文是/否问句 → 分层采样成 <strong>3,444 条</strong>基准集（是 2,320 / 否 1,124）。
+<strong>全程没有一次 LLM 调用</strong>，所以结果完全可复现、每条都能回到 <code>kb-data</code> 的 <code>relation_id</code>。</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">和上一篇什么关系</p>
+<p><a href="../prolog/">Prolog 笔记</a> 讲的是 <strong>Drowzee 原版</strong>（<code>pyswip</code> + 全谓词机械生成规则）。这篇讲<strong>同一套算法在医疗知识图谱上重写一遍</strong>的结果——同构、但更小更克制，并换了两处实现手法：<strong><code>swipl</code> 子进程</strong>、<strong>用 id 当原子</strong>。
+读之前只需要上一篇的 §1–§3（事实 / 规则 / 查询、合一、<code>\+</code>、<code>findall</code>）；本机要有 <code>swipl</code> 和 <code>make</code>。</p>
+</div>
+<h2 id="0-一句话造题这一步完全交给-prolog">0. 一句话：造题这一步完全交给 Prolog<a class="headerlink" href="#0-一句话造题这一步完全交给-prolog" title="Permanent link">¶</a></h2>
+<p>这套流水线的立场是：<strong>只在"逻辑推导"上花算力，不在"句子润色"上花算力</strong>。同一个仓库里 <code>QAgen/subgraphs/</code> 的单跳生成要 LLM 润句，<code>multihop/</code> 完全不调。</p>
+<h2 id="1-与-drowzee-的逐段对应">1. 与 Drowzee 的逐段对应<a class="headerlink" href="#1-与-drowzee-的逐段对应" title="Permanent link">¶</a></h2>
+<table>
+<thead>
+<tr>
+<th>Drowzee（原版） → 本目录</th>
+<th>输入 → 输出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0.fact_extraction/*</code> → <code>p01_export_facts.py</code></td>
+<td><code>kb-data/*/relation.xlsx</code> → <code>build/prolog/facts.pl</code></td>
+</tr>
+<tr>
+<td><code>1.logical_reasoning/rule_generation.py</code> → <code>p02_gen_rules.py</code></td>
+<td><code>_config.py</code> 的规则集合 → <code>build/prolog/rules.pl</code></td>
+</tr>
+<tr>
+<td><code>1.logical_reasoning/prolog_inference.py</code> → <code>p03_prolog_inference.py</code></td>
+<td><code>facts.pl</code> + <code>rules.pl</code> → <code>build/derived/&lt;rule&gt;/&lt;pred&gt;.json</code></td>
+</tr>
+<tr>
+<td><code>2.benchmark_construction/question_generation.py</code> → <code>p04_question_gen.py</code></td>
+<td><code>derived/</code> → <code>build/generated/&lt;rule&gt;/&lt;pred&gt;.json</code></td>
+</tr>
+<tr>
+<td><code>2.benchmark_construction/benchmark_generation.py</code> → <code>p05_benchmark_gen.py</code></td>
+<td><code>generated/</code> → <code>output/multihop/final_dataset.json</code></td>
+</tr>
+<tr>
+<td><code>3.llm_interaction/</code>、<code>4.response_evaluation/</code> → <strong>不在此目录</strong></td>
+<td>评测阶段复用 <code>Drowzee/</code> 的原脚本</td>
+</tr>
+</tbody>
+</table>
+<p><strong>为什么另起一套而不是直接改 Drowzee</strong>：原版的 <code>rule_generation.py</code> 是<strong>半成品</strong>（缺 <code>self</code>、用未定义全局量，见上一篇 §10.2），而「对每个谓词机械生成四类规则」这个假设在医疗语义上不成立（§6）。<strong>重写五个 ~100 行的脚本，比在 1,200 行老代码里做手术更划算。</strong></p>
+<h2 id="2-五步流水线make-multihop-就是这五步">2. 五步流水线（<code>make multihop</code> 就是这五步）<a class="headerlink" href="#2-五步流水线make-multihop-就是这五步" title="Permanent link">¶</a></h2>
+<div class="language-text highlight"><span class="filename">Text Only</span><pre><span></span><code>kb-data/*/{entity,relation,term}.xlsx
+        │  core/kg_graph.py::KG（内存图：entities / out / terms）
+        ▼
+p01_export_facts.py ─▶ build/prolog/facts.pl     488,073 条 / 22 谓词
+                                        │
+_config.py（谓词映射 + 四类规则集合）   │
+        ▼                               ▼
+p02_gen_rules.py ─▶ build/prolog/rules.pl         19 条规则
+                                        │
+                                        ▼
+p03_prolog_inference.py ─ 生成 goals/*.pl ─ 调 swipl ─▶ out/*.txt
+        │                                                  │
+        └── KG 回填 evidence（带 relation_id）◀────────────┘
+        ▼
+build/derived/&lt;rule&gt;/&lt;pred&gt;.json          292,314 条（含 evidence）
+        │
+        ▼
+p04_question_gen.py ─▶ build/generated/&lt;rule&gt;/&lt;pred&gt;.json  加 question / answer / hop
+        │
+        ▼
+p05_benchmark_gen.py ─▶ output/multihop/final_dataset.json  3,444 条
+</code></pre></div>
+<p><strong>中间产物契约</strong>（读代码时对着这张表，就不用在五个脚本间来回跳）：</p>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>写 → 读</th>
+<th>形态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>build/prolog/facts.pl</code></td>
+<td>p01 → swipl</td>
+<td><code>pred('SID','OID').</code> 一行一条，按谓词字母序分块</td>
+</tr>
+<tr>
+<td><code>build/prolog/rules.pl</code></td>
+<td>p02 → swipl</td>
+<td>19 条规则，四段注释分隔</td>
+</tr>
+<tr>
+<td><code>build/prolog/candidates.pl</code></td>
+<td>p03（negation）→ swipl</td>
+<td><code>cand('pred','SID','OID').</code>，封闭世界否定的候选对</td>
+</tr>
+<tr>
+<td><code>build/prolog/goals/&lt;rule&gt;.pl</code></td>
+<td>p03（每次运行重写）→ swipl <code>-s</code></td>
+<td><code>dump/3</code>、<code>dump_neg/3</code> + <code>main/0</code></td>
+</tr>
+<tr>
+<td><code>build/prolog/out/*.txt</code></td>
+<td>swipl（<code>dump</code>）→ p03</td>
+<td>每行 <code>SID OID</code>（空格分隔、无引号）</td>
+</tr>
+<tr>
+<td><code>build/derived/&lt;rule&gt;/&lt;pred&gt;.json</code></td>
+<td>p03 → p04</td>
+<td><code>{rule, predicate, predicate_zh, domain, subject, object, evidence[]}</code></td>
+</tr>
+<tr>
+<td><code>build/generated/&lt;rule&gt;/&lt;pred&gt;.json</code></td>
+<td>p04 → p05</td>
+<td>上者 + <code>question, answer, q_type, hop</code></td>
+</tr>
+<tr>
+<td><code>output/multihop/final_dataset.json</code></td>
+<td>p05 → 评测脚本</td>
+<td>与 Drowzee <code>final_dataset.json</code> 同款排版的扁平记录</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-prolog-侧相对上一篇的六个新东西">3. Prolog 侧：相对上一篇的六个新东西<a class="headerlink" href="#3-prolog-侧相对上一篇的六个新东西" title="Permanent link">¶</a></h2>
+<blockquote>
+<p>上一篇的价值在于「Prolog 怎么读」；这一节的六条是<strong>这版实现特有的</strong>，也是读 <code>p03</code> 时最先卡住的地方。</p>
+</blockquote>
+<h3 id="31-用-swipl-子进程不用-pyswip">3.1 用 <code>swipl</code> 子进程，不用 <code>pyswip</code><a class="headerlink" href="#31-用-swipl-子进程不用-pyswip" title="Permanent link">¶</a></h3>
+<div class="language-python highlight"><span class="filename">Python</span><pre><span></span><code><span class="n">cmd</span> <span class="o">=</span> <span class="p">[</span><span class="n">SWIPL</span><span class="p">,</span> <span class="s2">"-q"</span><span class="p">,</span> <span class="s2">"-s"</span><span class="p">,</span> <span class="n">_fwd</span><span class="p">(</span><span class="n">FACTS_FILE</span><span class="p">),</span> <span class="s2">"-s"</span><span class="p">,</span> <span class="n">_fwd</span><span class="p">(</span><span class="n">RULES_FILE</span><span class="p">)]</span>
+<span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">CAND_FILE</span><span class="p">):</span>
+    <span class="n">cmd</span> <span class="o">+=</span> <span class="p">[</span><span class="s2">"-s"</span><span class="p">,</span> <span class="n">_fwd</span><span class="p">(</span><span class="n">CAND_FILE</span><span class="p">)]</span>
+<span class="n">cmd</span> <span class="o">+=</span> <span class="p">[</span><span class="s2">"-s"</span><span class="p">,</span> <span class="n">_fwd</span><span class="p">(</span><span class="n">goal_file</span><span class="p">),</span> <span class="s2">"-g"</span><span class="p">,</span> <span class="s2">"main"</span><span class="p">,</span> <span class="s2">"-t"</span><span class="p">,</span> <span class="s2">"halt"</span><span class="p">]</span>
+<span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">cmd</span><span class="p">,</span> <span class="n">capture_output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">3600</span><span class="p">)</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-q</code></td>
+<td>安静（不打印 banner / 提示）</td>
+</tr>
+<tr>
+<td><code>-s file</code></td>
+<td><strong>load</strong> 该文件（等价于 <code>consult</code>；与 <code>include/1</code> 的区别是「装载一次」而不是「运行时文本包含」）</td>
+</tr>
+<tr>
+<td><code>-g main</code></td>
+<td>启动后执行 <code>main/0</code></td>
+</tr>
+<tr>
+<td><code>-t halt</code></td>
+<td>结束时 <code>halt</code>（不交互）</td>
+</tr>
+<tr>
+<td><code>_fwd</code></td>
+<td>把路径的 <code>\</code> 换 <code>/</code> 并转绝对路径——<strong>Windows 路径里的 <code>\</code> 在 Prolog 原子里是转义符</strong>，不换会炸</td>
+</tr>
+</tbody>
+</table>
+<p><strong>优势</strong>：不依赖 <code>pyswip</code>（它需要编译期链接 SWI-Prolog，Windows / 新版 Python 上最容易挂）；出问题能直接看 <code>stderr</code>；和 Drowzee 时序分支 <code>MTL2PL/bin/main.ml</code> 调 <code>swipl</code> 的方式一致。
+<strong>代价</strong>：每次调用都要<strong>重新 consult 44 MB 的 <code>facts.pl</code></strong>（约 2.5–5 s，共 4 次），不能用 Prolog 的增量 <code>assert</code> 跨调用复用状态。<strong>这也是「为什么把同类推导合并进一个 <code>goals/*.pl</code> 一次跑完」的原因</strong>——<code>goals/transitive.pl</code> 里是「一个 <code>main</code> 里连续 <code>dump</code> 多个谓词」，不是「每个谓词一个进程」。</p>
+<h3 id="32-原子用-id不用中文名">3.2 原子用 id，不用中文名<a class="headerlink" href="#32-原子用-id不用中文名" title="Permanent link">¶</a></h3>
+<p><code>facts.pl</code> 里的真实片段：</p>
+<div class="language-prolog highlight"><span class="filename">Prolog</span><pre><span></span><code><span class="nf">accompanying_symptom</span><span class="p">(</span><span class="s s-Atom">'4D0F29EFF3B943AFB41296C0B5A2FC79'</span><span class="p">,</span><span class="s s-Atom">'71BAA937402A4338893391A812DC5792'</span><span class="p">).</span>
+</code></pre></div>
+<p><strong>为什么这么写</strong>：中文实体名里有 <code>[</code> <code>]</code> <code>(</code> <code>)</code> 空格，以及 <code>干燥综合征\[舍格伦\]</code> 这种转义残留；直接写进 <code>.pl</code> 会被解析器吃掉或需要大量转义。<strong>换成 32 位十六进制 id</strong> 后：纯 ASCII、天然唯一、<strong>且可直接回查 <code>kb-data</code> 的行</strong>。代价是<strong>人读不了</strong>——所以 <code>p03</code> 的 <code>_edge()</code> 会用 <code>kg.name(sid)</code> 把名字补回去。</p>
+<p>配套的两点：</p>
+<ul>
+<li><code>facts.pl</code> / <code>rules.pl</code> 都带 <code>:- set_prolog_flag(encoding, utf8).</code>（注释里有中文）；</li>
+<li>查询结果里的 id 是原子，回 Python 后按字符串用即可（这里<strong>不涉及</strong> <code>.strip("'")</code>——因为 <code>dump</code> 用的是 <code>~w</code>，见 §3.4）。</li>
+</ul>
+<h3 id="33-一个规则族一个-goal-文件把-prolog-当命令行工具用">3.3 「一个规则族一个 goal 文件」：把 Prolog 当命令行工具用<a class="headerlink" href="#33-一个规则族一个-goal-文件把-prolog-当命令行工具用" title="Permanent link">¶</a></h3>
+<p><code>p03</code> 每次运行会重写 <code>goals/&lt;rule&gt;.pl</code>（打开 <code>build/prolog/goals/transitive.pl</code> 就懂）：</p>
+<div class="language-prolog highlight"><span class="filename">Prolog</span><pre><span></span><code><span class="p">:-</span> <span class="nf">use_module</span><span class="p">(</span><span class="nf">library</span><span class="p">(</span><span class="s s-Atom">apply</span><span class="p">)).</span>
+<span class="nf">dump</span><span class="p">(</span><span class="nv">File</span><span class="p">,</span> <span class="nv">Goal</span><span class="p">,</span> <span class="nv">N</span><span class="p">)</span> <span class="p">:-</span> <span class="p">...</span>      <span class="c1">% 见 3.4</span>
+<span class="nf">main</span> <span class="o">:-</span>
+    <span class="nf">dump</span><span class="p">(</span><span class="s s-Atom">'E:/.../out/trans_complication.txt'</span><span class="p">,</span> <span class="s s-Atom">trans_complication</span><span class="p">,</span> <span class="mi">20000</span><span class="p">),</span>
+    <span class="s s-Atom">halt</span><span class="p">.</span>
+</code></pre></div>
+<p>三个要点：</p>
+<ol>
+<li><code>use_module(library(apply))</code> 是为了 <strong><code>limit/2</code></strong>（§3.5）；</li>
+<li>输出路径是<strong>拼进原子的绝对路径</strong>（<code>_fwd</code> 处理后带 <code>/</code>），所以 goal 文件必须每次重写（路径随机器变）；</li>
+<li><code>main/0</code> 里可以串多个 <code>dump</code>——<strong>一个进程跑完一组谓词</strong>，摊薄 consult 成本。</li>
+</ol>
+<h3 id="34-dump3-与-dump_neg3把解落盘的四行">3.4 <code>dump/3</code> 与 <code>dump_neg/3</code>：把「解」落盘的四行<a class="headerlink" href="#34-dump3-与-dump_neg3把解落盘的四行" title="Permanent link">¶</a></h3>
+<div class="language-prolog highlight"><span class="filename">Prolog</span><pre><span></span><code><span class="nf">dump</span><span class="p">(</span><span class="nv">File</span><span class="p">,</span> <span class="nv">Goal</span><span class="p">,</span> <span class="nv">N</span><span class="p">)</span> <span class="p">:-</span>
+    <span class="nf">open</span><span class="p">(</span><span class="nv">File</span><span class="p">,</span> <span class="s s-Atom">write</span><span class="p">,</span> <span class="nv">Os</span><span class="p">,</span> <span class="p">[</span><span class="nf">encoding</span><span class="p">(</span><span class="s s-Atom">utf8</span><span class="p">)]),</span>
+    <span class="p">(</span>   <span class="nf">findall</span><span class="p">(</span><span class="nv">A</span><span class="o">-</span><span class="nv">B</span><span class="p">,</span> <span class="nf">limit</span><span class="p">(</span><span class="nv">N</span><span class="p">,</span> <span class="nf">call</span><span class="p">(</span><span class="nv">Goal</span><span class="p">,</span> <span class="nv">A</span><span class="p">,</span> <span class="nv">B</span><span class="p">)),</span> <span class="nv">L</span><span class="p">)</span> <span class="s s-Atom">-&gt;</span> <span class="s s-Atom">true</span> <span class="p">;</span> <span class="nv">L</span> <span class="o">=</span> <span class="p">[]</span> <span class="p">),</span>
+    <span class="nf">forall</span><span class="p">(</span><span class="nf">member</span><span class="p">(</span><span class="nv">A</span><span class="o">-</span><span class="nv">B</span><span class="p">,</span> <span class="nv">L</span><span class="p">),</span> <span class="nf">format</span><span class="p">(</span><span class="nv">Os</span><span class="p">,</span> <span class="s2">"~w ~w~n"</span><span class="p">,</span> <span class="p">[</span><span class="nv">A</span><span class="p">,</span> <span class="nv">B</span><span class="p">])),</span>
+    <span class="nf">close</span><span class="p">(</span><span class="nv">Os</span><span class="p">).</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>行</th>
+<th>在干什么</th>
+<th>为什么这么写</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>open(File, write, Os, [encoding(utf8)])</code></td>
+<td>拿到输出流 <code>Os</code></td>
+<td><strong>显式指定 utf8</strong>，否则 Windows 下写中文注释 / 名字会乱码</td>
+</tr>
+<tr>
+<td><code>findall(A-B, limit(N, call(Goal, A, B)), L)</code></td>
+<td>把 Goal 的解收集成 <code>(A,B)</code> 列表</td>
+<td><code>A-B</code> 是 <strong><code>-/2</code> 复合项</strong>，当「对」用，配合 <code>member(A-B, …)</code> 解构；<code>call(Goal, A, B)</code> 是<strong>把谓词当参数传</strong></td>
+</tr>
+<tr>
+<td><code>-&gt; true ; L = []</code></td>
+<td>兜底：无解时给空表</td>
+<td><code>findall</code> 其实不会失败（空也成功返回 <code>[]</code>），这里是防御写法</td>
+</tr>
+<tr>
+<td><code>forall(member(A-B, L), format(...))</code></td>
+<td>遍历写盘</td>
+<td><code>forall/2</code> = 「对所有满足条件的做动作」，<strong>失败驱动的循环</strong>（Prolog 没有 <code>for</code>）</td>
+</tr>
+<tr>
+<td><code>format(Os, "~w ~w~n", [A, B])</code></td>
+<td>输出 <code>A B</code></td>
+<td><strong><code>~w</code> = <code>write</code>（<code>quoted(false)</code>）→ 原子不带引号</strong></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition warning">
+<p class="admonition-title">「Prolog 输出格式 ↔ Python 解析」是隐性契约</p>
+<p>正因为这里写的是<strong>无引号、空格分隔</strong>的纯 id，Python 端 <code>_read_pairs</code> 才能一行 <code>line.split()</code> 拆出两列。<strong>如果换成 <code>~q</code>（quoted），每行会变成 <code>'ABC' 'DEF'</code>，<code>split()</code> 就拿不对了</strong>——改的时候两边要一起改。</p>
+</div>
+<p><code>dump_neg/3</code> 只差中间一行：</p>
+<div class="language-prolog highlight"><span class="filename">Prolog</span><pre><span></span><code><span class="nf">findall</span><span class="p">(</span><span class="nv">A</span><span class="o">-</span><span class="nv">B</span><span class="p">,</span> <span class="nf">limit</span><span class="p">(</span><span class="nv">N</span><span class="p">,</span> <span class="p">(</span><span class="nf">cand</span><span class="p">(</span><span class="nv">P</span><span class="p">,</span> <span class="nv">A</span><span class="p">,</span> <span class="nv">B</span><span class="p">),</span> <span class="s s-Atom">\+</span> <span class="nf">call</span><span class="p">(</span><span class="nv">P</span><span class="p">,</span> <span class="nv">A</span><span class="p">,</span> <span class="nv">B</span><span class="p">)),</span> <span class="nv">L</span><span class="p">)</span>
+</code></pre></div>
+<p>即：<strong>候选对 <code>cand(P,A,B)</code> 里，筛出「查不到 <code>P(A,B)</code>」的那些</strong>——这样 <code>\+</code> 的两个参数都是<strong>已绑定的 id</strong>，语义是「针对这一对实体的否定」，而不是「存在性否定」（这正是上一篇 §14 第 1 条告诫的坑，这里<strong>在结构上规避了</strong>）。</p>
+<h3 id="35-libraryapplylimit2在枚举阶段截断">3.5 <code>library(apply):limit/2</code>：在<strong>枚举阶段</strong>截断<a class="headerlink" href="#35-libraryapplylimit2在枚举阶段截断" title="Permanent link">¶</a></h3>
+<div class="language-prolog highlight"><span class="filename">Prolog</span><pre><span></span><code><span class="nf">limit</span><span class="p">(</span><span class="nv">N</span><span class="p">,</span> <span class="nv">Goal</span><span class="p">)</span>     <span class="c1">% 最多取 Goal 的前 N 个解，取够就停</span>
+</code></pre></div>
+<ul>
+<li>与 Drowzee 的 <code>if cnt &gt; 200: break</code> 等价，但<strong>粒度更细</strong>：Drowzee 是「Python 循环里数到 200 就 break」，这里是「Prolog 侧只解出 N 个」。</li>
+<li><strong>不要</strong>写成 <code>findall(...), length(L, N)</code> 再截——那就把<strong>全部解</strong>都算出来了（<code>same_treatment_drug</code> 的理论组合是百万级，会直接卡死）。</li>
+<li>⚠️ <strong>截断的是「Prolog 的解顺序」</strong>：受首参索引影响，<strong>不是随机样本</strong>。所以「每个谓词前 2 万条」意味着<strong>覆盖率有偏</strong>（§9 第 3 条）。</li>
+</ul>
+<h3 id="36-cand3把封闭世界否定变成候选对问题">3.6 <code>cand/3</code>：把「封闭世界否定」变成「候选对问题」<a class="headerlink" href="#36-cand3把封闭世界否定变成候选对问题" title="Permanent link">¶</a></h3>
+<div class="language-prolog highlight"><span class="filename">Prolog</span><pre><span></span><code><span class="nf">cand</span><span class="p">(</span><span class="s s-Atom">'drug_product'</span><span class="p">,</span><span class="s s-Atom">'64347783ECA4483E9C4F55835101502F'</span><span class="p">,</span><span class="s s-Atom">'88CA8D629256494381EBA4D1AAED510B'</span><span class="p">).</span>
+</code></pre></div>
+<p><code>cand</code> 由 <strong>Python 侧随机采样生成</strong>（<code>infer_negation</code>）：</p>
+<div class="language-python highlight"><span class="filename">Python</span><pre><span></span><code><span class="n">index</span> <span class="o">=</span> <span class="n">kg</span><span class="o">.</span><span class="n">rel_index</span><span class="p">(</span><span class="n">rel</span><span class="p">)</span>                    <span class="c1"># object -&gt; [subject]（倒排）</span>
+<span class="n">subject_to_objs</span><span class="p">[</span><span class="n">s</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="n">obj</span><span class="p">,</span> <span class="o">...</span><span class="p">}</span>             <span class="c1"># 每个主体实际有哪些对象</span>
+<span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">rnd</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="n">subjects</span><span class="p">,</span> <span class="nb">min</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">subjects</span><span class="p">),</span> <span class="n">NEGATION_CANDIDATES</span><span class="p">)):</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">30</span><span class="p">):</span>
+        <span class="n">b</span> <span class="o">=</span> <span class="n">rnd</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">pool</span><span class="p">)</span>                 <span class="c1"># pool = 全部 object</span>
+        <span class="k">if</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">true_set</span> <span class="ow">or</span> <span class="n">b</span> <span class="o">==</span> <span class="n">s</span><span class="p">:</span> <span class="k">continue</span>  <span class="c1"># 跳过「真的成立」和自环</span>
+        <span class="n">cands</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">p</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">b</span><span class="p">))</span>             <span class="c1"># 每主体最多 NEGATION_PER_SUBJECT=3 个</span>
+</code></pre></div>
+<div class="admonition tip">
+<p class="admonition-title">这个设计的价值</p>
+<p><code>\+ p(A, B)</code> 在「任意 A、B」上恒成立（因为图谱残缺），直接枚举只会得到无意义的假阳性；<strong>先由 Python 用图结构挑出「看起来该有、但图谱里没有」的候选对</strong>，<code>\+</code> 才只是<strong>二次确认</strong>。记录里还会标 <code>meta.closed_world=true</code>。</p>
+</div>
+<h2 id="4-逐文件讲">4. 逐文件讲<a class="headerlink" href="#4-逐文件讲" title="Permanent link">¶</a></h2>
+<h3 id="41-_configpy一个纯配置的语义层">4.1 <code>_config.py</code>：一个纯配置的「语义层」<a class="headerlink" href="#41-_configpy一个纯配置的语义层" title="Permanent link">¶</a></h3>
+<table>
+<thead>
+<tr>
+<th>常量</th>
+<th>作用</th>
+<th>值得注意</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PREDICATES</code></td>
+<td><code>关系名 → (ASCII 谓词名, 中文标签)</code>，<strong>映射 24 个</strong>（kb-data 里实际出现 22 个）</td>
+<td>中文不能当谓词名、也不能当原子（§3.2）</td>
+</tr>
+<tr>
+<td><code>PRED_ZH</code> / <code>PRED_BY_NAME</code></td>
+<td>反查表</td>
+<td><code>PRED_BY_NAME[p]</code> 给出 <strong>KG 里的关系名</strong>（查图用），<code>PRED_ZH[p]</code> 给出中文（写数据集用）</td>
+</tr>
+<tr>
+<td><code>SPLIT_BY_TAG</code></td>
+<td><code>(关系名, 主体 tag)</code> → 拆出的新谓词</td>
+<td>见下方「适应证拆分」</td>
+</tr>
+<tr>
+<td><code>TRANSITIVE_SET</code></td>
+<td>只 <code>complication</code></td>
+<td>医学语义取舍（§6）</td>
+</tr>
+<tr>
+<td><code>COMPOSITE_SET</code></td>
+<td>7 个谓词</td>
+<td>两条边汇聚，医学上天然成立</td>
+</tr>
+<tr>
+<td><code>INVERSE_PAIRS</code></td>
+<td>9 组 <code>(源谓词, 派生谓词)</code></td>
+<td>只挑「反向关系原图未入库」的</td>
+</tr>
+<tr>
+<td><code>NEGATION_SET</code></td>
+<td><code>drug_product</code>、<code>active_ingredient</code></td>
+<td>枚举型 + 宾语是实物</td>
+</tr>
+<tr>
+<td><code>*_LIMIT</code></td>
+<td>20,000 / 3,000</td>
+<td>对应 Drowzee 的 <code>break</code></td>
+</tr>
+<tr>
+<td><code>SWIPL</code></td>
+<td>默认本机安装路径</td>
+<td>可用环境变量 <code>SWIPL=</code> 覆盖</td>
+</tr>
+</tbody>
+</table>
+<p><strong>「适应证 vs 适应症 vs 手术适应证」这段是本目录最绕的地方，必须讲清</strong>：</p>
+<ul>
+<li>关系名 <strong><code>适应证</code></strong> → 谓词 <code>indication</code>（<strong>检查 / 手术</strong> → 疾病 / 症状）；</li>
+<li>关系名 <strong><code>适应症</code></strong> → 谓词 <code>indication_of_drug</code>（<strong>药品 / 中药材</strong> → 疾病 / 症状）；</li>
+<li>但 <code>适应症</code> 也被<strong>手术</strong>用，主体 tag 为 <code>C013</code> → 经 <code>SPLIT_BY_TAG</code> 拆成 <code>indication_of_surgery</code>（中文「手术适应证」）；</li>
+<li>拆分的目的是<strong>问句不串类型</strong>：混在一个谓词里会问出「某药是否属于某手术的适应症」这种读不通的句子。</li>
+</ul>
+<p><strong><code>PRED_BY_NAME</code> 有一处特判</strong>：拆出来的谓词，其「回查用关系名」仍是<strong>原始关系名</strong>。所以 <code>indication_of_surgery</code> 在 KG 里查的是 <code>适应症</code>。<strong>读 <code>p03</code> 时别把 <code>PRED_BY_NAME[p]</code> 当成「谓词名」</strong>——它是「关系名」。</p>
+<h3 id="42-p01_export_factspy58-行最短但要读懂-kg">4.2 <code>p01_export_facts.py</code>（58 行，最短但要读懂 <code>KG</code>）<a class="headerlink" href="#42-p01_export_factspy58-行最短但要读懂-kg" title="Permanent link">¶</a></h3>
+<div class="language-python highlight"><span class="filename">Python</span><pre><span></span><code><span class="k">for</span> <span class="n">sid</span><span class="p">,</span> <span class="n">edges</span> <span class="ow">in</span> <span class="n">kg</span><span class="o">.</span><span class="n">out</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="k">for</span> <span class="n">rel</span><span class="p">,</span> <span class="n">oid</span><span class="p">,</span> <span class="n">_rid</span><span class="p">,</span> <span class="n">_sg</span> <span class="ow">in</span> <span class="n">edges</span><span class="p">:</span>
+        <span class="n">item</span> <span class="o">=</span> <span class="n">SPLIT_BY_TAG</span><span class="o">.</span><span class="n">get</span><span class="p">((</span><span class="n">rel</span><span class="p">,</span> <span class="n">kg</span><span class="o">.</span><span class="n">tag</span><span class="p">(</span><span class="n">sid</span><span class="p">)))</span> <span class="ow">or</span> <span class="n">PREDICATES</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">rel</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">item</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span> <span class="n">skipped</span> <span class="o">+=</span> <span class="mi">1</span><span class="p">;</span> <span class="k">continue</span>      <span class="c1"># 相关文献 / 未登记关系</span>
+        <span class="n">buckets</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">item</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="nb">set</span><span class="p">())</span><span class="o">.</span><span class="n">add</span><span class="p">((</span><span class="n">sid</span><span class="p">,</span> <span class="n">oid</span><span class="p">))</span>
+</code></pre></div>
+<p><strong>四件事</strong>：</p>
+<ol>
+<li><strong>遍历 <code>kg.out</code> 的邻接表</strong>（<code>sid → [(rel, oid, rid, subgraph)]</code>），而不是重新读 Excel——<code>KG</code> 已经把 15 个子图合并成一张内存图；</li>
+<li><strong>先看 <code>SPLIT_BY_TAG</code>，再看 <code>PREDICATES</code></strong>：前者是「同关系、不同主体类型」的特判，<strong>顺序不能反</strong>；</li>
+<li><code>buckets</code> 用 <strong><code>set</code></strong>：每个谓词内部 <code>(s, o)</code> 去重（原表可能有重复行）；</li>
+<li>输出<strong>按谓词字母序</strong>（<code>sorted(buckets)</code>）：<strong>让同一谓词的事实连续</strong>，Prolog 的<strong>首参索引</strong>在 consult 时更友好。</li>
+</ol>
+<p><code>KG</code> 侧要注意的三点（<code>core/kg_graph.py</code>）：<code>status=1</code> 才算有效；<code>strict=True</code> 时<strong>两端实体都要在 entity 表里</strong>，否则丢边并计入 <code>dropped_edges</code>；<code>_norm_name</code> 会把 <code>\[</code> / <code>\]</code> 这类转义残留还原。</p>
+<h3 id="43-p02_gen_rulespy77-行四个模板输出-19-条">4.3 <code>p02_gen_rules.py</code>（77 行）：四个模板，输出 19 条<a class="headerlink" href="#43-p02_gen_rulespy77-行四个模板输出-19-条" title="Permanent link">¶</a></h3>
+<div class="language-python highlight"><span class="filename">Python</span><pre><span></span><code><span class="s2">"trans_</span><span class="si">%s</span><span class="s2">(A, B) :-</span><span class="se">\n\t</span><span class="si">%s</span><span class="s2">(A, C),</span><span class="se">\n\t</span><span class="si">%s</span><span class="s2">(C, B),</span><span class="se">\n\t</span><span class="s2">A </span><span class="se">\\</span><span class="s2">= B.</span><span class="se">\n</span><span class="s2">"</span>
+<span class="s2">"same_</span><span class="si">%s</span><span class="s2">(A, B) :-</span><span class="se">\n\t</span><span class="si">%s</span><span class="s2">(A, C),</span><span class="se">\n\t</span><span class="si">%s</span><span class="s2">(B, D),</span><span class="se">\n\t</span><span class="s2">A </span><span class="se">\\</span><span class="s2">= B,</span><span class="se">\n\t</span><span class="s2">C == D.</span><span class="se">\n</span><span class="s2">"</span>
+<span class="s2">"</span><span class="si">%s</span><span class="s2">(A, B) :-</span><span class="se">\n\t</span><span class="si">%s</span><span class="s2">(B, A),</span><span class="se">\n\t</span><span class="s2">A </span><span class="se">\\</span><span class="s2">= B.</span><span class="se">\n</span><span class="s2">"</span>
+<span class="s2">"not_</span><span class="si">%s</span><span class="s2">(A, B) :-</span><span class="se">\n\t\\</span><span class="s2">+ </span><span class="si">%s</span><span class="s2">(A, B).</span><span class="se">\n</span><span class="s2">"</span>
+</code></pre></div>
+<ul>
+<li><strong>规则模板逐字保留 Drowzee 的</strong>（连 <code>\t</code> 缩进都一样），只换谓词名——这是「重写但不改算法」的具体体现；</li>
+<li><code>--all-transitive</code> 走 <code>TRANSITIVE_FAITHFUL</code>（= <code>PRED_ZH</code> 的全部键，<strong>25 个</strong>，含拆出来的 <code>indication_of_surgery</code>），<strong>只为复刻对照</strong>；</li>
+<li>生成的 <code>rules.pl</code> 合计 <strong>1 + 7 + 9 + 2 = 19 条</strong>（transitive 1、composite 7、inverse 9、negation 2）。</li>
+</ul>
+<p><strong><code>A \= B</code> 与 <code>C == D</code> 在这里的作用</strong>：前者排除自环（<code>A</code> 与 <code>B</code> 同 id）；后者是「中间节点同一」（<strong>只比较、不绑定</strong>，因为 <code>C</code>、<code>D</code> 已被前两个子目标绑定）。<strong>别把 <code>==</code> 改成 <code>=</code></strong>——语义会从「同一节点」变成「合一」，两端都已绑定时结果虽同，但<strong>读代码的人会误解意图</strong>。</p>
+<h3 id="44-p03_prolog_inferencepy305-行核心">4.4 <code>p03_prolog_inference.py</code>（305 行，核心）<a class="headerlink" href="#44-p03_prolog_inferencepy305-行核心" title="Permanent link">¶</a></h3>
+<p><strong>结构</strong>：4 个 <code>infer_*</code> + 7 个工具（<code>_run_swipl</code>、<code>_read_pairs</code>、<code>_edge</code>、<code>_record</code>、<code>_valid</code>、<code>build_rev_index</code>、<code>_write</code>）。</p>
+<p><strong>(a) 通用骨架</strong>（四个函数同构，读一个就懂四个）：</p>
+<div class="language-text highlight"><span class="filename">Text Only</span><pre><span></span><code>1) 拼 goals/&lt;rule&gt;.pl（DUMP + main：对每个谓词 dump 到 out/*.txt，带 LIMIT）
+2) _run_swipl(goal)          # consult facts + rules (+ candidates) → main
+3) _read_pairs(out)           # 逐行 split → [(a, b)]
+4) 用 KG 回填 evidence       # 这一步是 Drowzee 没有的精度
+5) 写 derived/&lt;rule&gt;/&lt;pred&gt;.json
+</code></pre></div>
+<p><strong>(b) <code>infer_transitive</code>：唯一需要「反向索引」的一类</strong></p>
+<div class="language-python highlight"><span class="filename">Python</span><pre><span></span><code><span class="n">bridges</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">kg</span><span class="o">.</span><span class="n">objs</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">rel</span><span class="p">))</span> <span class="o">&amp;</span> <span class="nb">set</span><span class="p">(</span><span class="n">revs</span><span class="p">[</span><span class="n">p</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="p">())))</span>   <span class="c1"># A→C 且 C→B 的 C</span>
+<span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">bridges</span><span class="p">[:</span><span class="mi">2</span><span class="p">]:</span>
+    <span class="n">evidence</span> <span class="o">+=</span> <span class="p">[</span><span class="n">_edge</span><span class="p">(</span><span class="n">kg</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">rel</span><span class="p">,</span> <span class="n">c</span><span class="p">),</span> <span class="n">_edge</span><span class="p">(</span><span class="n">kg</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="n">rel</span><span class="p">,</span> <span class="n">b</span><span class="p">)]</span>
+</code></pre></div>
+<ul>
+<li><code>revs[p]</code> 是「object → 主体集合」的倒排（<code>build_rev_index</code>），这样求「桥接节点」是<strong>两次集合交</strong>，不用重扫全图；</li>
+<li><strong>证据链是两条边</strong>（<code>A→C</code>、<code>C→B</code>），和论文里 transitive 的 evidence 形态一致；</li>
+<li><code>bridges[:2]</code>：最多留两个桥，控制文件体积。</li>
+</ul>
+<p><strong>(c) <code>infer_composite</code></strong>：<code>shared = objs(a) ∩ objs(b)</code>，证据是「两条边指向<strong>同一个</strong> c」（<code>A→c</code>、<code>B→c</code>，注意两条<strong>都是出边</strong>，和 transitive 的链式不同）。</p>
+<p><strong>(d) <code>infer_inverse</code>：证据方向与问题方向相反（容易看懵）</strong></p>
+<div class="language-python highlight"><span class="filename">Python</span><pre><span></span><code><span class="n">evidence</span> <span class="o">=</span> <span class="p">[</span><span class="n">_edge</span><span class="p">(</span><span class="n">kg</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">rel</span><span class="p">,</span> <span class="n">a</span><span class="p">)]</span>     <span class="c1"># 注意是 (b, rel, a)，不是 (a, rel, b)</span>
+<span class="n">rec</span><span class="p">[</span><span class="s2">"source_predicate"</span><span class="p">]</span> <span class="o">=</span> <span class="n">p</span>             <span class="c1"># 派生谓词 inv 的「来源谓词」</span>
+</code></pre></div>
+<p>因为 <code>inv(A, B) :- p(B, A)</code>：数据集里问的是 <code>A</code> 与 <code>B</code> 的 <code>inv</code> 关系，<strong>但证据是原图里的 <code>B -[p]-&gt; A</code></strong>。所以看 <code>final_dataset.json</code> 的 <code>proof</code> 时看到「主语是 object、宾语是 subject」<strong>不是 bug</strong>。</p>
+<p><strong>(e) <code>infer_negation</code>：先造候选，再 <code>dump_neg</code></strong>（§3.6）。证据用「<code>A</code> 实际有哪些值」（前 5 条），含义是「<strong>解释为什么不是 B</strong>」；记录里加 <code>meta.closed_world</code>。</p>
+<p><strong>(f) 几个小函数的判据</strong></p>
+<table>
+<thead>
+<tr>
+<th>函数</th>
+<th>做什么</th>
+<th>注意</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>_valid(kg, a, b)</code></td>
+<td><code>name(a) and name(b) and a != b</code></td>
+<td>只挡「查不到名字」和自环；<strong>同名不同 id 的中成药自环放行</strong></td>
+</tr>
+<tr>
+<td><code>_read_pairs(path)</code></td>
+<td>逐行 <code>split()</code> 取前两列</td>
+<td>依赖 §3.4 的「无引号、空格分隔」契约</td>
+</tr>
+<tr>
+<td><code>_record(...)</code></td>
+<td>统一记录形状</td>
+<td><code>domain</code> = <strong>主体所在子图</strong>（<code>kg.subgraph(a)</code>）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="45-p04_question_genpy110-行模板池--极性">4.5 <code>p04_question_gen.py</code>（110 行）：模板池 + 极性<a class="headerlink" href="#45-p04_question_genpy110-行模板池--极性" title="Permanent link">¶</a></h3>
+<div class="language-python highlight"><span class="filename">Python</span><pre><span></span><code><span class="n">COMPOSITE_TRUE</span>  <span class="o">=</span> <span class="p">[(</span><span class="s2">"</span><span class="si">{A}</span><span class="s2">和</span><span class="si">{B}</span><span class="s2">是否有相同的</span><span class="si">{zh}</span><span class="s2">？"</span><span class="p">,</span><span class="s2">"是"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"</span><span class="si">{A}</span><span class="s2">与</span><span class="si">{B}</span><span class="s2">的</span><span class="si">{zh}</span><span class="s2">是否存在重合？"</span><span class="p">,</span><span class="s2">"是"</span><span class="p">)]</span>
+<span class="n">COMPOSITE_FALSE</span> <span class="o">=</span> <span class="p">[(</span><span class="s2">"</span><span class="si">{A}</span><span class="s2">和</span><span class="si">{B}</span><span class="s2">的</span><span class="si">{zh}</span><span class="s2">是否完全不同？"</span><span class="p">,</span><span class="s2">"否"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"</span><span class="si">{A}</span><span class="s2">与</span><span class="si">{B}</span><span class="s2">是否具有完全不同的</span><span class="si">{zh}</span><span class="s2">？"</span><span class="p">,</span><span class="s2">"否"</span><span class="p">)]</span>
+</code></pre></div>
+<ul>
+<li><strong>同一真命题同时配「肯定问法」和「否定问法」</strong>，答案分别为「是 / 否」——这是<strong>抗「看到专有名词就答是」</strong>的偏置设计（Drowzee 也这么做：正负极性模板 + 答案随极性翻转）；</li>
+<li><code>TEMPLATES</code> 的 key 是<strong>谓词名</strong>，但 transitive 用 <code>"trans_" + pred</code>（<code>build_question</code> 里的 <code>key</code> 规则）——所以 <code>TEMPLATES</code> 里写的是 <code>trans_complication</code>；</li>
+<li><code>negation</code> 的问法<strong>中立</strong>（「某药的成品药是否包括 B？」），答案恒为「否」；</li>
+<li>每条记录加 <code>q_type: "yes_no"</code>、<code>hop: 2</code>（⚠️ 见 §9 第 1 条）。</li>
+</ul>
+<h3 id="46-p05_benchmark_genpy95-行qid--分层采样">4.6 <code>p05_benchmark_gen.py</code>（95 行）：qid + 分层采样<a class="headerlink" href="#46-p05_benchmark_genpy95-行qid--分层采样" title="Permanent link">¶</a></h3>
+<div class="language-python highlight"><span class="filename">Python</span><pre><span></span><code><span class="n">qid</span> <span class="o">=</span> <span class="s2">"dz_"</span> <span class="o">+</span> <span class="n">md5</span><span class="p">(</span><span class="s2">"|"</span><span class="o">.</span><span class="n">join</span><span class="p">([</span><span class="n">rule</span><span class="p">,</span> <span class="n">predicate</span><span class="p">,</span> <span class="n">subject_id</span><span class="p">,</span> <span class="n">object_id</span><span class="p">]))[:</span><span class="mi">16</span><span class="p">]</span>
+<span class="n">picked</span> <span class="o">=</span> <span class="n">items</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">items</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">per</span> <span class="k">else</span> <span class="n">rnd</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="n">items</span><span class="p">,</span> <span class="n">per</span><span class="p">)</span>   <span class="c1"># 每 (rule, domain) 最多 200</span>
+</code></pre></div>
+<ul>
+<li><strong><code>qid</code> 是内容哈希</strong>：同一 (规则, 谓词, 主体, 客体) 重跑后 qid 不变 → <strong>可复现、可去重</strong>；</li>
+<li><strong>分层 = (rule, domain)</strong>：防止「某个谓词特别多」压倒其他（<code>related_examination</code> 就比 <code>complication</code> 多）；</li>
+<li>三道过滤：<strong>证据为空不收录</strong>（无法判分）、<strong>qid 去重</strong>、<code>predicate_zh</code> 对派生谓词<strong>回退到源关系标签</strong>；</li>
+<li>最后走 <code>core/json_io.py::dump_all</code> → <strong><code>json.dump(indent=4, ensure_ascii=False)</code></strong>，与 Drowzee 的 <code>final_dataset.json</code> 同款「每字段一行」。</li>
+</ul>
+<h2 id="5-数据契约一条真实记录">5. 数据契约：一条真实记录<a class="headerlink" href="#5-数据契约一条真实记录" title="Permanent link">¶</a></h2>
+<p><code>output/multihop/final_dataset.json</code> 的首条（已核对）：</p>
+<div class="language-json highlight"><span class="filename">JSON</span><pre><span></span><code><span class="p">{</span>
+<span class="w"> </span><span class="nt">"qid"</span><span class="p">:</span><span class="w"> </span><span class="s2">"dz_0794338212be6c48"</span><span class="p">,</span>
+<span class="w"> </span><span class="nt">"category"</span><span class="p">:</span><span class="w"> </span><span class="s2">"diagnosis"</span><span class="p">,</span>
+<span class="w"> </span><span class="nt">"reasoning"</span><span class="p">:</span><span class="w"> </span><span class="s2">"composite"</span><span class="p">,</span>
+<span class="w"> </span><span class="nt">"subject"</span><span class="p">:</span><span class="w"> </span><span class="s2">"盆腔囊肿"</span><span class="p">,</span>
+<span class="w"> </span><span class="nt">"predicate"</span><span class="p">:</span><span class="w"> </span><span class="s2">"complication"</span><span class="p">,</span>
+<span class="w"> </span><span class="nt">"object"</span><span class="p">:</span><span class="w"> </span><span class="s2">"自身免疫性甲状腺疾病相关肾病"</span><span class="p">,</span>
+<span class="w"> </span><span class="nt">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span>
+<span class="w"> </span><span class="nt">"question"</span><span class="p">:</span><span class="w"> </span><span class="s2">"盆腔囊肿与自身免疫性甲状腺疾病相关肾病是否具有完全不同的并发症？"</span><span class="p">,</span>
+<span class="w"> </span><span class="nt">"answer"</span><span class="p">:</span><span class="w"> </span><span class="s2">"否"</span><span class="p">,</span>
+<span class="w"> </span><span class="nt">"proof"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">  </span><span class="p">{</span><span class="nt">"subject_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"E4B14F…"</span><span class="p">,</span><span class="w"> </span><span class="nt">"subject"</span><span class="p">:</span><span class="w"> </span><span class="s2">"盆腔囊肿"</span><span class="p">,</span><span class="w"> </span><span class="nt">"relation"</span><span class="p">:</span><span class="w"> </span><span class="s2">"并发症"</span><span class="p">,</span>
+<span class="w">   </span><span class="nt">"relation_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"8EF1EC0A…"</span><span class="p">,</span><span class="w"> </span><span class="nt">"object_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"09F6776C…"</span><span class="p">,</span><span class="w"> </span><span class="nt">"object"</span><span class="p">:</span><span class="w"> </span><span class="s2">"肿瘤"</span><span class="p">},</span>
+<span class="w">  </span><span class="p">{</span><span class="nt">"subject_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"35956F97…"</span><span class="p">,</span><span class="w"> </span><span class="nt">"subject"</span><span class="p">:</span><span class="w"> </span><span class="s2">"自身免疫性甲状腺疾病相关肾病"</span><span class="p">,</span><span class="w"> </span><span class="nt">"relation"</span><span class="p">:</span><span class="w"> </span><span class="s2">"并发症"</span><span class="p">,</span>
+<span class="w">   </span><span class="nt">"relation_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"196F9CE2…"</span><span class="p">,</span><span class="w"> </span><span class="nt">"object_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"09F6776C…"</span><span class="p">,</span><span class="w"> </span><span class="nt">"object"</span><span class="p">:</span><span class="w"> </span><span class="s2">"肿瘤"</span><span class="p">}</span>
+<span class="w"> </span><span class="p">],</span>
+<span class="w"> </span><span class="nt">"subject_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"E4B14F…"</span><span class="p">,</span><span class="w"> </span><span class="nt">"object_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"35956F97…"</span><span class="p">,</span>
+<span class="w"> </span><span class="nt">"predicate_zh"</span><span class="p">:</span><span class="w"> </span><span class="s2">"并发症"</span><span class="p">,</span><span class="w"> </span><span class="nt">"q_type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"yes_no"</span><span class="p">,</span><span class="w"> </span><span class="nt">"hop"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span>
+<span class="p">}</span>
+</code></pre></div>
+<p><strong>读这条记录要能读出四件事</strong>：</p>
+<ol>
+<li>问题问的是「是否<strong>完全</strong>不同」（<code>COMPOSITE_FALSE</code> 模板）→ 真命题是「<strong>有相同并发症</strong>」（<code>肿瘤</code>）→ 答案「否」；</li>
+<li><code>proof</code> 的两条边<strong>都指向同一个 <code>object_id</code></strong>——这就是 <code>C == D</code> 的落地形态；</li>
+<li><code>category</code> 是<strong>主体</strong>所在子图（<code>diagnosis</code>），所以同一个谓词会散在不同 <code>category</code> 里；</li>
+<li><code>description</code> 空（§9 第 2 条）。</li>
+</ol>
+<h2 id="6-设计取舍照搬-drowzee-会在哪三处坏掉">6. 设计取舍：照搬 Drowzee 会在哪三处坏掉<a class="headerlink" href="#6-设计取舍照搬-drowzee-会在哪三处坏掉" title="Permanent link">¶</a></h2>
+<table>
+<thead>
+<tr>
+<th>Drowzee 的假设</th>
+<th>在医疗图谱上的后果</th>
+<th>本目录的处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>同谓词可传递</strong>（对所有谓词生成 <code>trans_p</code>）</td>
+<td><code>complication(A,C), complication(C,B)</code> 会推出「肠阿米巴病→心包炎→窦性心动过速」这类<strong>间接但临床上说不通</strong>的链；<code>risk_factor</code>、<code>treats</code> 更糟</td>
+<td><code>TRANSITIVE_SET</code> 只留 <code>complication</code>（仍是弱命题，需人工抽检）；<code>--all-transitive</code> 仅供对照</td>
+</tr>
+<tr>
+<td><strong>逆命题成立</strong>（属性表里有 <code>Inverse Function</code>）</td>
+<td>医疗关系<strong>没有</strong>逆属性表；硬造会把「已入库的反向关系」再推一遍 → 重复事实</td>
+<td>手挑 <strong>9 组「反向关系原图未入库」</strong> 的对（<code>INVERSE_PAIRS</code>）</td>
+</tr>
+<tr>
+<td><strong>封闭世界</strong>（<code>\+ p(A,B)</code> 即为假）</td>
+<td>图谱残缺，「没收录」≠「医学上错」；负例会把「知识缺口」算成「模型幻觉」</td>
+<td>只对 <strong>2 个枚举型谓词</strong>（成品药、有效成分）做，并且<strong>先由 Python 挑候选对</strong>、记录标 <code>closed_world</code>，评测时<strong>单独分组</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>另外两条工程约束</strong>（README 原话，值得记住）：</p>
+<ul>
+<li><strong>多跳的收益在「桥接」，风险在「句子不像人话」</strong> → 每条关系只配 1–2 个<strong>手写</strong>问句，不自由组合模板；</li>
+<li><strong>每步可回溯</strong> → <code>proof</code> 里保留 <code>relation_id</code>，任何一条 QA 都能回到 <code>kb-data</code> 的具体行。</li>
+</ul>
+<h2 id="7-实测数字本机复跑核对">7. 实测数字（本机复跑核对）<a class="headerlink" href="#7-实测数字本机复跑核对" title="Permanent link">¶</a></h2>
+<table>
+<thead>
+<tr>
+<th>环节</th>
+<th>数量</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>事实库</td>
+<td><strong>488,073</strong> 条 / <strong>22</strong> 个谓词</td>
+<td><code>facts.pl</code> 44 MB；最大 <code>clinical_manifestation</code> 67,082 条</td>
+</tr>
+<tr>
+<td>规则</td>
+<td><strong>19</strong> 条</td>
+<td>transitive 1 / composite 7 / inverse 9 / negation 2</td>
+</tr>
+<tr>
+<td>推导合计</td>
+<td><strong>292,314</strong> 条</td>
+<td>transitive 上限 20,000；composite 136,438；inverse 129,876；negation 6,000</td>
+</tr>
+<tr>
+<td>基准集</td>
+<td><strong>3,444</strong> 条</td>
+<td>是 <strong>2,320</strong> / 否 <strong>1,124</strong></td>
+</tr>
+<tr>
+<td>按规则</td>
+<td>inverse 1,445 / composite 999 / negation 600 / transitive 400</td>
+<td>已核对</td>
+</tr>
+<tr>
+<td>按 <code>category</code></td>
+<td>13 个</td>
+<td>disease 600、drug / diagnosis / symptom 各 400…</td>
+</tr>
+<tr>
+<td>(rule, category) 单元</td>
+<td><strong>18</strong> 个</td>
+<td>多数单元 200 条（是上限，不是定额）</td>
+</tr>
+<tr>
+<td><code>hop</code> 分布</td>
+<td><strong>全部 = 2</strong></td>
+<td>⚠️ 与 inverse / negation 实际 1 跳不符，见 §9 第 1 条</td>
+</tr>
+<tr>
+<td><code>description</code> 空</td>
+<td><strong>3,444 / 3,444</strong></td>
+<td>本地无外网，按设计留空</td>
+</tr>
+<tr>
+<td><code>proof</code> 空</td>
+<td><strong>0</strong></td>
+<td>空证据在 p05 已被剔除</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-怎么跑含单步与调参">8. 怎么跑（含单步与调参）<a class="headerlink" href="#8-怎么跑含单步与调参" title="Permanent link">¶</a></h2>
+<div class="language-bash highlight"><span class="filename">Bash</span><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>QAgen
+make<span class="w"> </span>multihop<span class="w">                 </span><span class="c1"># 全流程（facts → rules → infer → qa → dataset）</span>
+make<span class="w"> </span>-C<span class="w"> </span>multihop<span class="w"> </span>facts<span class="w">        </span><span class="c1"># 只导事实</span>
+make<span class="w"> </span>-C<span class="w"> </span>multihop<span class="w"> </span>rules<span class="w">        </span><span class="c1"># 只生成规则（加 --all-transitive 见下）</span>
+make<span class="w"> </span>-C<span class="w"> </span>multihop<span class="w"> </span>infer<span class="w">        </span><span class="c1"># 只跑 Prolog 推导（最慢，2.5–5s × 4 次 consult）</span>
+make<span class="w"> </span>-C<span class="w"> </span>multihop<span class="w"> </span>qa<span class="w">           </span><span class="c1"># 只套问句</span>
+make<span class="w"> </span>-C<span class="w"> </span>multihop<span class="w"> </span>dataset<span class="w">      </span><span class="c1"># 只采样合并</span>
+make<span class="w"> </span>-C<span class="w"> </span>multihop<span class="w"> </span>clean<span class="w">        </span><span class="c1"># 删 build/</span>
+
+<span class="c1"># swipl 不在默认路径时</span>
+<span class="nv">SWIPL</span><span class="o">=</span><span class="s2">"/usr/bin/swipl"</span><span class="w"> </span>make<span class="w"> </span>-C<span class="w"> </span>multihop<span class="w"> </span>infer
+
+<span class="c1"># 复刻 Drowzee 的「全谓词 transitive」（只用于对照，别进正式集）</span>
+python<span class="w"> </span>p02_gen_rules.py<span class="w"> </span>--all-transitive<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>python<span class="w"> </span>p03_prolog_inference.py<span class="w"> </span>--all-transitive
+</code></pre></div>
+<p><strong>调参只改 <code>_config.py</code></strong>：<code>TRANSITIVE_LIMIT</code> / <code>COMPOSITE_LIMIT</code> / <code>INVERSE_LIMIT</code> / <code>NEGATION_LIMIT</code>（规模）、<code>NEGATION_CANDIDATES</code>、<code>NEGATION_PER_SUBJECT</code>（负例采样）；<code>p05</code> 的每单元条数用 <code>--per-rule-domain=200</code>。</p>
+<h2 id="9-十三个坑与改进清单按踩到会浪费多久排序">9. 十三个坑与改进清单（按「踩到会浪费多久」排序）<a class="headerlink" href="#9-十三个坑与改进清单按踩到会浪费多久排序" title="Permanent link">¶</a></h2>
+<table>
+<thead>
+<tr>
+<th>坑</th>
+<th>现象</th>
+<th>建议</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1</strong> · <strong><code>hop</code> 全硬编码 2</strong>（<code>p04</code>）</td>
+<td>inverse / negation 实际是 1 跳，却标 2；下游按 hop 统计会错</td>
+<td><code>hop = 1 if rule in ("inverse","negation") else 2</code></td>
+</tr>
+<tr>
+<td><strong>2</strong> · <strong><code>description</code> 全空</strong></td>
+<td>字段与 Drowzee 同形但无内容</td>
+<td>接「教材首段 / <code>概述</code> 属性」补；或删字段避免误用</td>
+</tr>
+<tr>
+<td><strong>3</strong> · <strong><code>limit/2</code> 截断有偏</strong></td>
+<td>「前 2 万条」是 Prolog 解顺序，不是随机样本</td>
+<td>需要代表性就改「随机 + 采样」或分页查询；并在论文里说明</td>
+</tr>
+<tr>
+<td><strong>4</strong> · <strong>每单元 200 是上限不是定额</strong></td>
+<td><code>labtest_index</code> 只有 45、<code>examine</code> 199</td>
+<td>报数量时写「上限 200」，或补齐 / 剔除小单元</td>
+</tr>
+<tr>
+<td><strong>5</strong> · <strong><code>negation</code> 是 CWA 且只覆盖候选对</strong></td>
+<td>负例数量由 <code>NEGATION_CANDIDATES</code> 决定，<strong>不是全量</strong></td>
+<td>评测单独分组；负例比例写进数据集说明</td>
+</tr>
+<tr>
+<td><strong>6</strong> · <strong>inverse 的 <code>proof</code> 方向与问题相反</strong></td>
+<td>看证据以为「主语 / 宾语写反」</td>
+<td>读 <code>proof</code> 时按 <code>p(B, A)</code> 理解；或加 <code>proof_direction</code> 字段</td>
+</tr>
+<tr>
+<td><strong>7</strong> · <strong><code>transitive</code> 的临床语义</strong></td>
+<td>「间接并发症」是弱命题，样本里已有「肠阿米巴病→心包炎→窦性心动过速」</td>
+<td>人工抽检后再决定是否进正式测试集</td>
+</tr>
+<tr>
+<td><strong>8</strong> · <strong>「全谓词生成」的诱惑</strong></td>
+<td><code>--all-transitive</code> 会产出大量医学上不成立的链</td>
+<td>只作对照；默认集合别动</td>
+</tr>
+<tr>
+<td><strong>9</strong> · <strong><code>swipl</code> 路径写死 Windows</strong></td>
+<td>换机器直接 <code>FileNotFoundError</code></td>
+<td>用 <code>SWIPL=</code> 覆盖；<code>_fwd</code> 已处理 <code>/</code></td>
+</tr>
+<tr>
+<td><strong>10</strong> · <strong>每次 <code>swipl</code> 都重 consult 44 MB</strong></td>
+<td>infer 慢、内存峰值高</td>
+<td>已用「一个 goals 文件跑一组谓词」摊薄；进一步可裁 <code>facts.pl</code></td>
+</tr>
+<tr>
+<td><strong>11</strong> · <strong><code>TEMPLATES</code> 里的死配置</strong></td>
+<td><code>drug_instruction</code> 有模板，但 <code>NEGATION_SET</code> 未启用</td>
+<td>删或启用，别留「看起来支持」的假象</td>
+</tr>
+<tr>
+<td><strong>12</strong> · <strong>同名不同 id 的自环</strong></td>
+<td>中成药与其成品药同名、id 不同，<code>_valid</code> 放行</td>
+<td>按 <code>name</code> 相等再滤一次（或人工抽检）</td>
+</tr>
+<tr>
+<td><strong>13</strong> · <strong>随机种子固定</strong></td>
+<td><code>Random(2024)</code> / <code>Random(42)</code> → 可复现</td>
+<td>改限额 / 改集合顺序会<strong>改变采样结果</strong>，对比实验时要固定同一份 <code>build/</code></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition warning">
+<p class="admonition-title">额外两条工程提醒</p>
+<ul>
+<li><code>p03</code> 的 <code>goals/*.pl</code>、<code>out/*.txt</code> 都是<strong>运行产物</strong>，<code>build/</code> 已 gitignore；<strong>复现实验时要带上 <code>_config.py</code> 的常量</strong>（否则数字对不上）。</li>
+<li><code>core/kg_graph.py</code> 的 <code>strict=True</code> 会<strong>静默丢边</strong>（只计数），排查「某条关系为什么没进 facts」时先看 <code>dropped_edges</code>。</li>
+</ul>
+</div>
+<h2 id="10-练习都在本目录内可做">10. 练习（都在本目录内可做）<a class="headerlink" href="#10-练习都在本目录内可做" title="Permanent link">¶</a></h2>
+<ol>
+<li><strong>跑通并核对</strong>：<code>make multihop</code> 后，用一段 Python 核对 <code>final_dataset.json</code> 的 <code>len</code>、<code>Counter(answer)</code>、<code>Counter(reasoning)</code>，与 §7 表逐项比对。</li>
+<li><strong>读一条链</strong>：在 <code>derived/transitive/complication.json</code> 里挑一条，用 <code>proof</code> 的两个 id 回到 <code>kb-data</code> 的 <code>relation.xlsx</code> 里找到这两行（验证「可回溯」不是口号）。</li>
+<li><strong>改上限看分布</strong>：把 <code>COMPOSITE_LIMIT</code> 改成 5000，重跑 <code>infer</code> + <code>qa</code> + <code>dataset</code>，观察 <code>composite</code> 条数与 <code>qid</code> 是否变化（<strong>qid 是内容哈希，所以只有入选记录变了</strong>）。</li>
+<li>
+<p><strong>手写一条规则</strong>：在 <code>rules.pl</code> 里加下面这条，用 <code>swipl</code> 手工 <code>dump</code> 一次，看结果规模再决定要不要进 <code>COMPOSITE_SET</code>。</p>
+<div class="language-prolog highlight"><span class="filename">Prolog</span><pre><span></span><code><span class="nf">same_related_labtest</span><span class="p">(</span><span class="nv">A</span><span class="p">,</span> <span class="nv">B</span><span class="p">)</span> <span class="p">:-</span>
+    <span class="nf">related_labtest</span><span class="p">(</span><span class="nv">A</span><span class="p">,</span> <span class="nv">C</span><span class="p">),</span> <span class="nf">related_labtest</span><span class="p">(</span><span class="nv">B</span><span class="p">,</span> <span class="nv">D</span><span class="p">),</span> <span class="nv">A</span> <span class="s s-Atom">\=</span> <span class="nv">B</span><span class="p">,</span> <span class="nv">C</span> <span class="o">==</span> <span class="nv">D</span><span class="p">.</span>
+</code></pre></div>
+</li>
+<li>
+<p><strong>验证 <code>\+</code> 的边界</strong>：在一个 goal 文件里写下面的 <code>main</code>，体会「候选对 + 闭合否定」与「直接 <code>\+ p(A, B)</code>」的差别。</p>
+<div class="language-prolog highlight"><span class="filename">Prolog</span><pre><span></span><code><span class="nf">main</span> <span class="o">:-</span> <span class="nf">cand</span><span class="p">(</span><span class="nv">P</span><span class="p">,</span> <span class="nv">A</span><span class="p">,</span> <span class="nv">B</span><span class="p">),</span> <span class="nf">write</span><span class="p">(</span><span class="nf">cand</span><span class="p">(</span><span class="nv">P</span><span class="p">,</span> <span class="nv">A</span><span class="p">,</span> <span class="nv">B</span><span class="p">)),</span> <span class="s s-Atom">nl</span><span class="p">,</span>
+    <span class="p">(</span> <span class="s s-Atom">\+</span> <span class="nf">call</span><span class="p">(</span><span class="nv">P</span><span class="p">,</span> <span class="nv">A</span><span class="p">,</span> <span class="nv">B</span><span class="p">)</span> <span class="s s-Atom">-&gt;</span> <span class="nf">write</span><span class="p">(</span><span class="s s-Atom">not_found</span><span class="p">)</span> <span class="p">;</span> <span class="nf">write</span><span class="p">(</span><span class="s s-Atom">found</span><span class="p">)</span> <span class="p">),</span> <span class="s s-Atom">nl</span><span class="p">.</span>
+</code></pre></div>
+</li>
+<li>
+<p><strong>修 <code>hop</code></strong>：按 §9 第 1 条改 <code>p04</code>，重跑 <code>qa</code> + <code>dataset</code>，统计 <code>hop</code> 分布应接近 <code>{1: 2045, 2: 1399}</code> 量级（<strong>先自己算再对</strong>，别照抄这个数）。</p>
+</li>
+</ol>
+<h2 id="11-速查卡">11. 速查卡<a class="headerlink" href="#11-速查卡" title="Permanent link">¶</a></h2>
+<div class="language-bash highlight"><span class="filename">Bash</span><pre><span></span><code><span class="c1"># swipl 命令行（本目录的用法）</span>
+swipl<span class="w"> </span>-q<span class="w"> </span>-s<span class="w"> </span>facts.pl<span class="w"> </span>-s<span class="w"> </span>rules.pl<span class="w"> </span>-s<span class="w"> </span>goal.pl<span class="w"> </span>-g<span class="w"> </span>main<span class="w"> </span>-t<span class="w"> </span>halt
+<span class="c1">#   -s = load 文件；-g = 启动后执行的目标；-t = 退出时执行的目标</span>
+swipl<span class="w"> </span>-q<span class="w"> </span>-s<span class="w"> </span>facts.pl<span class="w"> </span>-g<span class="w"> </span><span class="s2">"pred('A','B'), write(ok), nl, halt"</span>
+</code></pre></div>
+<div class="language-prolog highlight"><span class="filename">Prolog</span><pre><span></span><code><span class="c1">% 解 → 文件（本目录的 dump/3 精简版）</span>
+<span class="nf">dump</span><span class="p">(</span><span class="nv">File</span><span class="p">,</span> <span class="nv">Goal</span><span class="p">,</span> <span class="nv">N</span><span class="p">)</span> <span class="p">:-</span>
+    <span class="nf">open</span><span class="p">(</span><span class="nv">File</span><span class="p">,</span> <span class="s s-Atom">write</span><span class="p">,</span> <span class="nv">Os</span><span class="p">,</span> <span class="p">[</span><span class="nf">encoding</span><span class="p">(</span><span class="s s-Atom">utf8</span><span class="p">)]),</span>
+    <span class="nf">findall</span><span class="p">(</span><span class="nv">A</span><span class="o">-</span><span class="nv">B</span><span class="p">,</span> <span class="nf">limit</span><span class="p">(</span><span class="nv">N</span><span class="p">,</span> <span class="nf">call</span><span class="p">(</span><span class="nv">Goal</span><span class="p">,</span> <span class="nv">A</span><span class="p">,</span> <span class="nv">B</span><span class="p">)),</span> <span class="nv">L</span><span class="p">),</span>
+    <span class="nf">forall</span><span class="p">(</span><span class="nf">member</span><span class="p">(</span><span class="nv">A</span><span class="o">-</span><span class="nv">B</span><span class="p">,</span> <span class="nv">L</span><span class="p">),</span> <span class="nf">format</span><span class="p">(</span><span class="nv">Os</span><span class="p">,</span> <span class="s2">"~w ~w~n"</span><span class="p">,</span> <span class="p">[</span><span class="nv">A</span><span class="p">,</span> <span class="nv">B</span><span class="p">])),</span>
+    <span class="nf">close</span><span class="p">(</span><span class="nv">Os</span><span class="p">).</span>
+
+<span class="c1">% 关键 predicate</span>
+<span class="nf">limit</span><span class="p">(</span><span class="nv">N</span><span class="p">,</span> <span class="nv">Goal</span><span class="p">)</span>                     <span class="c1">% library(apply)：最多 N 个解</span>
+<span class="nf">call</span><span class="p">(</span><span class="nv">Goal</span><span class="p">,</span> <span class="nv">A</span><span class="p">,</span> <span class="nv">B</span><span class="p">)</span>                   <span class="c1">% 把谓词当参数</span>
+<span class="nf">forall</span><span class="p">(</span><span class="nv">Cond</span><span class="p">,</span> <span class="nv">Action</span><span class="p">)</span>                <span class="c1">% 失败驱动循环</span>
+<span class="nf">format</span><span class="p">(</span><span class="nv">Os</span><span class="p">,</span> <span class="s2">"~w ~w~n"</span><span class="p">,</span> <span class="p">[</span><span class="nv">A</span><span class="p">,</span> <span class="nv">B</span><span class="p">])</span>     <span class="c1">% ~w 不带引号（Python 端 split 依赖这点）</span>
+</code></pre></div>
+<div class="language-prolog highlight"><span class="filename">Prolog</span><pre><span></span><code><span class="c1">% 四类规则（本目录全部 19 条就是这四个模板）</span>
+<span class="nf">trans_p</span><span class="p">(</span><span class="nv">A</span><span class="p">,</span> <span class="nv">B</span><span class="p">)</span> <span class="p">:-</span> <span class="nf">p</span><span class="p">(</span><span class="nv">A</span><span class="p">,</span> <span class="nv">C</span><span class="p">),</span> <span class="nf">p</span><span class="p">(</span><span class="nv">C</span><span class="p">,</span> <span class="nv">B</span><span class="p">),</span> <span class="nv">A</span> <span class="s s-Atom">\=</span> <span class="nv">B</span><span class="p">.</span>
+<span class="nf">same_p</span><span class="p">(</span><span class="nv">A</span><span class="p">,</span> <span class="nv">B</span><span class="p">)</span>  <span class="p">:-</span> <span class="nf">p</span><span class="p">(</span><span class="nv">A</span><span class="p">,</span> <span class="nv">C</span><span class="p">),</span> <span class="nf">p</span><span class="p">(</span><span class="nv">B</span><span class="p">,</span> <span class="nv">D</span><span class="p">),</span> <span class="nv">A</span> <span class="s s-Atom">\=</span> <span class="nv">B</span><span class="p">,</span> <span class="nv">C</span> <span class="o">==</span> <span class="nv">D</span><span class="p">.</span>
+<span class="nf">inv_p</span><span class="p">(</span><span class="nv">A</span><span class="p">,</span> <span class="nv">B</span><span class="p">)</span>   <span class="p">:-</span> <span class="nf">p</span><span class="p">(</span><span class="nv">B</span><span class="p">,</span> <span class="nv">A</span><span class="p">),</span> <span class="nv">A</span> <span class="s s-Atom">\=</span> <span class="nv">B</span><span class="p">.</span>
+<span class="nf">not_p</span><span class="p">(</span><span class="nv">A</span><span class="p">,</span> <span class="nv">B</span><span class="p">)</span>   <span class="p">:-</span> <span class="s s-Atom">\+</span> <span class="nf">p</span><span class="p">(</span><span class="nv">A</span><span class="p">,</span> <span class="nv">B</span><span class="p">).</span>        <span class="c1">% 只配合 cand/3 的候选对使用</span>
+</code></pre></div>
+<h2 id="12-它在整个项目里站的位置">12. 它在整个项目里站的位置<a class="headerlink" href="#12-它在整个项目里站的位置" title="Permanent link">¶</a></h2>
+<div class="language-text highlight"><span class="filename">Text Only</span><pre><span></span><code>QAgen/
+├── core/         共享库：KG（图索引）、json_io、qa_generator（单跳）
+├── subgraphs/    单跳 QA：15 个子图，「属性 / 关系 / 术语 → 一句话」，要 LLM 润句
+├── multihop/     本目录：多跳 QA，纯 Prolog 推导，不调 LLM
+└── output/
+    ├── &lt;subgraph&gt;/   单跳结果
+    └── multihop/     多跳基准（本目录产出）
+</code></pre></div>
+<p><strong>与 Drowzee 的关系</strong>：算法同构（五条蜕变关系 → 造题 → oracle 判题），<strong>差异在数据源与语义取舍</strong>。
+<strong>与 <code>subgraphs/</code> 的关系</strong>：一个测「看得见的单条事实」，一个测「需要桥接才能推出的关系」——<strong>两者互补，别互相替代</strong>。</p>
+
+
+
+
+<div class="nb-page-meta">
+  
+  <span class="nb-page-meta__item" title="最后更新">
+    <span class="nb-page-meta__label">最后更新</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-datetime" title="2026年11月30日 19:35:53 CST">2026年11月30日 19:35:53</span>
+  </span>
+  
+
+  
+  <span class="nb-page-meta__item" title="创建日期">
+    <span class="nb-page-meta__label">创建日期</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-datetime" title="2026年11月30日 19:35:53 CST">2026年11月30日 19:35:53</span>
+  </span>
+  
+
+  
+  <span class="nb-page-meta__item" title="字数与阅读时长">
+    <span class="nb-page-meta__label">字数</span>
+    4091 · 约 12 分钟
+  </span>
+  
+
+  
+  <span class="nb-page-meta__item nb-page-meta__item--source" title="编辑此页">
+    <a href="https://github.com/WraithLyd/WraithLyd.github.io/edit/master/docs/read/papers/drowzee/multihop.md" target="_blank" rel="noopener">编辑此页</a>
+  </span>
+  
+</div>
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden="">
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"></path></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="页脚">
+        
+          
+          <a href="../prolog/" class="md-footer__link md-footer__link--prev" aria-label="上一页: Prolog 代码笔记">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                上一页
+              </span>
+              <div class="md-ellipsis">
+                Prolog 代码笔记
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../../../../tool/" class="md-footer__link md-footer__link--next" aria-label="下一页: Tool">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                下一页
+              </span>
+              <div class="md-ellipsis">
+                Tool
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"></path></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      © 2026 <a href="https://github.com/WraithLyd">Wraith</a> · 记录于此，偶有所得
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../../..", "features": ["navigation.instant", "navigation.instant.prefetch", "navigation.tracking", "navigation.tabs", "navigation.tabs.sticky", "navigation.indexes", "navigation.top", "search.suggest", "search.highlight", "content.action.edit", "content.action.view", "navigation.footer", "content.tooltips", "toc.follow"], "search": "../../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../../../assets/js/mathjax.js?v=2"></script>
+      
+        <script src="../../../../assets/js/mathjax/tex-svg.js"></script>
+      
+    
+  
+<script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(()=>{ lightbox.reload(); });
+</script></body></html><!-- 页面元信息：最后更新 / 创建 / 字数 / 阅读时长 / 编辑，样式见 stylesheets/extra.css 的 .nb-page-meta -->
