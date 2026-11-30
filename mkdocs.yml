@@ -176,6 +176,7 @@ nav:
     - Drowzee:
       - read/papers/drowzee/index.md
       - Prolog 代码笔记: read/papers/drowzee/prolog.md
+      - 多跳 QA 流水线: read/papers/drowzee/multihop.md
   - Tool:
     - tool/index.md
     - Mkdocs: tool/MkDocs.md

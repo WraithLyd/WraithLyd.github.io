@@ -8,6 +8,7 @@
     + **§1–§7：语言本身**。只学读懂仓库里 `.pl` 真正用到的部分，两小时能过完，但务必动手敲。
     + **§8–§13：Drowzee 的三块 Prolog 代码**——规则的自动生成、`prolog_inference.py`、`MTL2PL`（时间逻辑 → Prolog 编译器）。
     + **§14 坑、§15 练习、§16 速查卡** 是回头查的部分。
+    + 同一套算法在医疗知识图谱上的重写版，见 [多跳 QA 流水线](multihop.md)（`swipl` 子进程、id 当原子、只留 19 条规则）。
 
 !!! tip "前置"
     要装 SWI-Prolog（`apt install swi-prolog` / `brew install swipl` / Windows 官方安装包），Python 侧 `pip install pyswip`。

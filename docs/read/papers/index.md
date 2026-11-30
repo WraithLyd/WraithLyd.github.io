@@ -13,6 +13,6 @@
 
     用逻辑编程（Prolog）把维基事实扩增成自带 ground truth 的推理题，再用变质测试 + 语义结构相似度 oracle 判定 LLM 的事实冲突幻觉。
 
-    [:octicons-arrow-right-24: 论文笔记](drowzee/index.md) · [:octicons-arrow-right-24: Prolog 代码笔记](drowzee/prolog.md)
+    [:octicons-arrow-right-24: 论文笔记](drowzee/index.md) · [:octicons-arrow-right-24: Prolog 代码笔记](drowzee/prolog.md) · [:octicons-arrow-right-24: 多跳 QA 流水线](drowzee/multihop.md)
 
 </div>
