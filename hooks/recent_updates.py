@@ -17,7 +17,8 @@ CJK_RE = re.compile(r'[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]')
 WORD_RE = re.compile(r'[A-Za-z0-9_][A-Za-z0-9_\'-]*')
 FENCE_RE = re.compile(r'^```.*?^```', re.M | re.S)
 INLINE_CODE_RE = re.compile(r'`[^`\n]*`')
-FRONT_MATTER_RE = re.compile(r'^---\n.*?\n---\n', re.S)
+FRONT_MATTER_RE = re.compile(r'^---\n(.*?)\n---\n', re.S)
+UNLISTED_RE = re.compile(r'^unlisted:\s*true\s*$', re.M | re.I)
 HEADING_RE = re.compile(r'^#\s+(.+)$', re.M)
 H2_RE = re.compile(r'^##\s+(.+)$', re.M)
 
@@ -65,29 +66,39 @@ def _page_title(text: str, path: Path) -> str:
     return path.stem
 
 
-def _is_listed(rel: str, words: int) -> bool:
+def _is_unlisted(text: str) -> bool:
+    m = FRONT_MATTER_RE.match(text)
+    return bool(m and UNLISTED_RE.search(m.group(1)))
+
+
+def _is_listed(rel: str, words: int, text: str = '') -> bool:
     """哪些页面算「一篇笔记」。
 
     首页和一级板块的 index.md 是目录页，不算；其余 index.md（如 read/papers/drowzee/index.md
-    这种一篇论文一个 index）是正文，要算。再兜一条「太短的不算」，挡掉卡片式目录页。
+    这种一篇论文一个 index）是正文，要算。标记了 unlisted: true 的隐藏页不算。
+    再兜一条「太短的不算」，挡掉卡片式目录页。
     """
     if rel == 'index.md':
         return False
     if rel.endswith('index.md') and rel.count('/') <= 1:
         return False
+    if text and _is_unlisted(text):
+        return False
     return words >= 200
 
 
-def _build_recent(root: Path, docs_dir: Path) -> str:
-    """按 git 提交时间列出最近更新的笔记。"""
+def _build_recent(root: Path, docs_dir: Path, not_in_nav=None) -> str:
+    """按 git 提交时间列出最近更新的笔记（跳过 not_in_nav 与 unlisted 隐藏页）。"""
     items: list[tuple[int, str, str, str]] = []
     for md in docs_dir.rglob('*.md'):
         rel = md.relative_to(docs_dir).as_posix()
+        if not_in_nav is not None and not_in_nav.match_file(rel):
+            continue
         try:
             text = md.read_text(encoding='utf-8-sig')  # 去掉 BOM，否则第一行 # 匹配不到
         except OSError:
             continue
-        if not _is_listed(rel, _count_words(text)[0]):
+        if not _is_listed(rel, _count_words(text)[0], text):
             continue
         ts = _git_last_commit(root, rel)
         if ts is None:
@@ -116,7 +127,7 @@ def _build_stats(docs_dir: Path) -> str:
         except OSError:
             continue
         total = _count_words(text)[0]
-        if not _is_listed(rel, total):
+        if not _is_listed(rel, total, text):
             continue
         pages += 1
         words += total
@@ -174,7 +185,7 @@ def on_page_markdown(markdown: str, page, config, files):
             root = _repo_root(config)
             docs_dir = Path(config.docs_dir)
             try:
-                _recent_md = _build_recent(root, docs_dir)
+                _recent_md = _build_recent(root, docs_dir, config.get('not_in_nav'))
             except Exception as exc:  # 构建不该因为这个小功能挂掉
                 print(f'[recent_updates] 跳过最近更新：{exc}')
                 _recent_md = ''
